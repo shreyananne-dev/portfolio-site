@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin | Shreya Nanne{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="row" style="border: none;">
+      <div><h2>Manage your portfolio</h2></div>
+      <div><a class="btn ghost small" href="{{ url_for('index') }}">View site</a> <a class="btn ghost small" href="{{ url_for('logout') }}">Log out</a></div>
+    </div>
+
+    <div class="panel">
+      <h3>Photo, resume and public profiles</h3>
+      <p class="muted">Leave a link empty and it will not appear on your site.</p>
+      <form class="form" method="post" action="{{ url_for('save_profile') }}" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        {% if photo %}<img class="thumb" src="{{ photo }}" alt="Current photo">{% endif %}
+        <label>Profile photo (PNG, JPG or WEBP) <input type="file" name="photo" accept="image/*"></label>
+        <label>Resume (PDF) <input type="file" name="resume" accept="application/pdf"></label>
+        <div class="form-grid cols">
+          {% for key, label in fields %}
+          <label>{{ label }} <input type="text" name="{{ key }}" value="{{ s[key] }}" placeholder="{{ 'name@example.com' if key == 'email' else 'https://' }}"></label>
+          {% endfor %}
+        </div>
+        <button class="btn" type="submit">Save profile</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="row" style="padding-top: 0;"><h3 style="margin: 0;">Projects</h3><a class="btn small" href="{{ url_for('project_form') }}">+ Add project</a></div>
+      {% for p in projects %}
+      <div class="row">
+        <div><strong>{{ p['title'] }}</strong> <span class="status soon">{{ p['status'] }}</span><br><span class="muted">{{ 'Live link added' if p['live_url'] else 'No live link' }} &middot; {{ 'GitHub link added' if p['code_url'] else 'No GitHub link' }}</span></div>
+        <div>
+          <a class="btn small ghost" href="{{ url_for('project_form', pid=p['id']) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_project', pid=p['id']) }}" onsubmit="return confirm('Delete this project?');">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted">No projects yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <h3>Messages from visitors</h3>
+      {% for m in messages %}
+      <div class="row">
+        <div><strong>{{ m['name'] }}</strong> &middot; <a href="mailto:{{ m['email'] }}">{{ m['email'] }}</a> <span class="muted">{{ m['created'] }}</span><br>{{ m['message'] }}</div>
+        <form method="post" action="{{ url_for('delete_message', mid=m['id']) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn small danger" type="submit">Delete</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="muted">No messages yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
