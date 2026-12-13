@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shreya Nanne | Software Developer{% endblock %}</title>
+  <meta name="description" content="Shreya Nanne: Electronics and Telecommunication engineering student and software developer building web apps, booking systems and Python automation tools.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="{{ url_for('index') }}">Shreya Nanne</a>
+    <div class="nav-tools">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch light and dark mode">&#9680;</button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">&#9776;</button>
+    </div>
+    <nav id="navLinks">
+      <a href="{{ url_for('index') }}#home">Home</a>
+      <a href="{{ url_for('index') }}#about">About</a>
+      <a href="{{ url_for('index') }}#skills">Skills</a>
+      <a href="{{ url_for('index') }}#services">Services</a>
+      <a href="{{ url_for('index') }}#projects">Projects</a>
+      <a href="{{ url_for('index') }}#contact">Contact</a>
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<p class="flash {{ category }}">{{ message }}</p>{% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="footer">
+    &copy; 2026 Shreya Nanne &middot; <a href="{{ url_for('login') }}">Admin</a>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="Back to top">&uarr;</button>
+
+  <script>
+    var nav = document.getElementById('navLinks');
+    document.getElementById('menuBtn').addEventListener('click', function () { nav.classList.toggle('open'); });
+    nav.addEventListener('click', function () { nav.classList.remove('open'); });
+
+    document.getElementById('themeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+
+    var toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', function () { toTop.classList.toggle('show', window.scrollY > 500); });
+    toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+    var links = document.querySelectorAll('#navLinks a');
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href').endsWith('#' + e.target.id)); });
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { spy.observe(s); });
+  </script>
+</body>
+</html>
