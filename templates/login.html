@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin login{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap" style="max-width: 460px;">
+    <p class="label">Admin</p>
+    <h2>Log in</h2>
+    <form class="form panel" method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Username <input type="text" name="username" required></label>
+      <label>Password <input type="password" name="password" required></label>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
