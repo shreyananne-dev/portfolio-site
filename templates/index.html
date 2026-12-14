@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<main>
+
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="hello">Hi, I'm</p>
+      <h1><span class="grad">Shreya Nanne</span></h1>
+      <p class="role">Electronics and Telecommunication Engineering Student</p>
+      <p class="typed-line"><span id="typed">Software Developer</span><span class="caret"></span></p>
+      <p class="lead">I build web applications, booking systems and Python automation tools. I am a beginner freelancer taking on small, well-defined projects with clear communication and honest timelines.</p>
+      <div class="actions">
+        <a class="btn" href="#projects">View my projects</a>
+        <a class="btn ghost" href="#contact">Contact me</a>
+        {% if s.resume %}<a class="btn ghost" href="{{ url_for('static', filename='uploads/' + s.resume) }}" target="_blank" rel="noopener">Resume</a>{% endif %}
+      </div>
+    </div>
+    <div class="avatar">
+      <div>{% if photo %}<img src="{{ photo }}" alt="Shreya Nanne">{% else %}SN{% endif %}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <h2 class="reveal">About me</h2>
+    <div class="about-text reveal">
+      <p>I am a third-year Electronics and Telecommunication Engineering student turning my passion for programming into a career in software development. I learn by building complete, working applications, from the database to the design, and publishing the code on GitHub.</p>
+      <p>I am also exploring app development and cybersecurity, and I am starting my freelance journey to gain practical experience with real client projects. I focus on clear scope, regular updates and clean, secure code.</p>
+      <p>My goal is to keep improving my technical skills and build useful software for businesses and startups.</p>
+    </div>
+    <div class="about-grid">
+      <div class="fact reveal"><span>Education</span><strong>ENTC Engineering, 3rd year</strong></div>
+      <div class="fact reveal"><span>Focus</span><strong>Web apps and Python</strong></div>
+      <div class="fact reveal"><span>Exploring</span><strong>App development, security</strong></div>
+      <div class="fact reveal"><span>Open to</span><strong>Freelance projects</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="skills">
+  <div class="wrap">
+    <h2 class="reveal">Skills</h2>
+    <ul class="chips reveal">
+      <li>Python</li><li>Java</li><li>HTML</li><li>CSS</li><li>Flask</li><li>SQL</li><li>Databases</li><li>Data structures and algorithms</li>
+    </ul>
+    <h3 class="sub-title reveal">Currently learning</h3>
+    <ul class="chips reveal">
+      <li>App development</li><li>Cybersecurity</li><li>Advanced Flask</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="wrap">
+    <h2 class="reveal">Services</h2>
+    <div class="grid">
+      <div class="card reveal"><h3>Business websites</h3><p>Fast, mobile-friendly websites that present your business professionally.</p></div>
+      <div class="card reveal"><h3>Booking systems</h3><p>Online appointments with time selection, no double bookings and an admin panel.</p></div>
+      <div class="card reveal"><h3>Python automation</h3><p>Scripts that clean Excel files, build reports and save hours of manual work.</p></div>
+      <div class="card reveal"><h3>Dashboards and admin tools</h3><p>Login-protected pages with tables and summaries for daily operations.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="wrap">
+    <h2 class="reveal">My projects</h2>
+    <div class="projects">
+      {% for p in projects %}
+      {% set cls = {'Live': 'live', 'In progress': 'progress', 'Coming soon': 'soon'}.get(p['status'], 'soon') %}
+      <article class="project reveal">
+        {% if p['image'] %}<div class="shot"><img src="{{ url_for('static', filename='uploads/' + p['image']) }}" alt="{{ p['title'] }} screenshot" loading="lazy"></div>{% endif %}
+        <div class="body">
+          <span class="status {{ cls }}">{{ p['status'] }}</span>
+          <h3>{{ p['title'] }}</h3>
+          <p>{{ p['description'] }}</p>
+          {% if p['tags'] %}<ul class="tags">{% for t in p['tags'].split(',') %}<li>{{ t.strip() }}</li>{% endfor %}</ul>{% endif %}
+          <div class="actions">
+            {% if p['live_url'] %}<a class="btn small" href="{{ p['live_url'] }}" target="_blank" rel="noopener">Live link</a>{% endif %}
+            {% if p['code_url'] %}<a class="btn small ghost" href="{{ p['code_url'] }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <p class="muted">Projects are being added. Please check back soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="wrap">
+    <h2 class="reveal">Contact</h2>
+    <div class="contact-grid">
+      <div class="reveal">
+        <p class="muted">Have a project or an idea? Send me a message and I will reply as soon as I can.</p>
+        {% if s.email %}<p><strong>Email:</strong> <a href="mailto:{{ s.email }}">{{ s.email }}</a></p>{% endif %}
+        {% if links %}
+        <div class="links">
+          {% for label, key, value in links if key != 'email' %}
+          <a href="{{ value }}" target="_blank" rel="noopener">{{ label }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <form class="form card reveal" method="post" action="{{ url_for('contact') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>Your name <input type="text" name="name" maxlength="80" required></label>
+        <label>Your email <input type="email" name="email" maxlength="120" required></label>
+        <label>Your message <textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+        <button class="btn" type="submit">Send message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+  var words = ['Software Developer', 'Web and App Development', 'Cybersecurity Enthusiast', 'Beginner Freelancer'];
+  var out = document.getElementById('typed'), w = 0, i = 0, deleting = false;
+  function type() {
+    var word = words[w];
+    out.textContent = word.slice(0, i);
+    if (!deleting && i === word.length) { deleting = true; setTimeout(type, 1500); return; }
+    if (deleting && i === 0) { deleting = false; w = (w + 1) % words.length; }
+    i += deleting ? -1 : 1;
+    setTimeout(type, deleting ? 40 : 80);
+  }
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) { i = 0; type(); }
+</script>
+{% endblock %}
